@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 Omega Electric IGC Expo Demo | Kevin D. Keene</title>
+    
+    <!-- Preload video (Update path if your video moved to the new repo) -->
+    <link rel="preload" href="https://kevindkeene.com/backtothefuture/assets/need-a-lift.mp4" as="video" type="video/mp4">
+    
+    <!-- Bringing in the 80s Arcade Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=Inter:wght@400;700&amp;display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-cyan: #00FFFF;
+            --neon-magenta: #FF00FF;
+            --bg-dark: #050505;
+            --text-light: #ffffff;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            /* Subtle 80s grid background */
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .dashboard {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            gap: 30px;
+            box-sizing: border-box;
+            background: radial-gradient(circle at center, rgba(0, 255, 255, 0.1) 0%, var(--bg-dark) 80%);
+        }
+
+        .slideshow-container {
+            flex: 1;
+            position: relative;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.3), inset 0 0 40px rgba(0, 255, 255, 0.1);
+            cursor: pointer;
+            overflow: hidden;
+            background-color: #000; /* Added a solid black background to blend any letterboxing */
+            transition: all 0.3s ease;
+        }
+
+        .slideshow-container:hover {
+            border-color: var(--neon-magenta);
+            box-shadow: 0 0 35px rgba(255, 0, 255, 0.6), inset 0 0 30px rgba(255, 0, 255, 0.3);
+        }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            /* Switched to 'contain' and 'no-repeat' to perfectly fit images without cropping */
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .icon-box { 
+            font-size: 70px; 
+            margin-bottom: 20px; 
+            position: relative; 
+            z-index: 2; 
+            filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.8));
+        }
+        
+        h2 { 
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem; 
+            margin: 15px 0; 
+            position: relative; 
+            z-index: 2; 
+            color: var(--neon-cyan);
+            text-shadow: 3px 3px 0px rgba(0,0,0,1), 0 0 15px rgba(0,255,255,0.5); 
+            text-transform: uppercase;
+            line-height: 1.5;
+        }
+        
+        p { 
+            font-size: 1.1rem; 
+            font-weight: 700;
+            opacity: 0.9; 
+            margin: 0; 
+            position: relative; 
+            z-index: 2; 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.9); 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #admin-controls { position: absolute; top: 15px; right: 15px; z-index: 2000; }
+        .setup-btn { 
+            background: rgba(0, 255, 255, 0.1); 
+            color: var(--neon-cyan); 
+            border: 1px solid var(--neon-cyan); 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-family: 'Inter', sans-serif;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+        .setup-btn:hover {
+            background: var(--neon-cyan);
+            color: #000;
+        }
+        #exit-expo-link { display: none; background: transparent; color: rgba(255, 255, 255, 0.2); border: none; font-size: 10px; cursor: pointer; padding: 10px; }
+
+        #content-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: black; z-index: 1000; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        #home-btn { 
+            position: fixed; 
+            bottom: 20px; 
+            left: 20px; 
+            background: rgba(0,0,0,0.5); 
+            color: var(--neon-cyan); 
+            border: 2px solid var(--neon-cyan); 
+            padding: 10px 20px;
+            font-size: 14px; 
+            font-family: 'Press Start 2P', cursive;
+            cursor: pointer; 
+            z-index: 1100; 
+            display: none; 
+            text-transform: uppercase; 
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,255,255,0.3);
+        }
+        #home-btn:hover {
+            background: var(--neon-cyan);
+            color: #000;
+        }
+
+        #portfolio-bar {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 2100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .portfolio-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(7, 17, 26, 0.86);
+            color: #f3f7fb;
+            border: 1px solid rgba(34, 184, 255, 0.45);
+            padding: 9px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+            transition: all 0.2s ease;
+        }
+        .portfolio-back-btn:hover {
+            background: #22b8ff;
+            color: #04131f;
+            border-color: #22b8ff;
+        }
+        .demo-badge {
+            background: rgba(7, 17, 26, 0.82);
+            color: #8ce0ff;
+            border: 1px solid rgba(148, 206, 236, 0.28);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            backdrop-filter: blur(8px);
+        }
+        .play-hint {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 500;
+            background: rgba(5, 10, 16, 0.85);
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            padding: 12px 22px;
+            border-radius: 999px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            pointer-events: none;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.35);
+            animation: pulseHint 2s ease-in-out infinite;
+            white-space: nowrap;
+        }
+        @keyframes pulseHint {
+            0%, 100% { opacity: 0.82; transform: translateX(-50%) scale(1); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.03); }
+        }
+    </style>
+</head>
+<body onpointerdown="resetInactivityTimer()" onkeydown="resetInactivityTimer()">
+
+    <div id="portfolio-bar">
+        <a class="portfolio-back-btn" href="https://kevindkeene.com/work/digital-media/">← Back to Portfolio</a>
+        <span class="demo-badge">Portfolio Sandbox · Local Leaderboard Only</span>
+    </div>
+
+    <div id="admin-controls">
+        <button id="setup-btn" class="setup-btn" onclick="launchKiosk()">Start Expo Mode</button>
+        <button id="exit-expo-link" onclick="exitKiosk()">Exit Expo Mode</button>
+    </div>
+
+    <div class="dashboard" id="main-menu">
+        <div class="slideshow-container" onclick="openApp('./game.html')">
+            <div class="slide active" style="background-image: url('https://kevindkeene.com/backtothefuture/assets/slide1.jpg')"></div>
+            <div class="slide" style="background-image: url('https://kevindkeene.com/backtothefuture/assets/slide2.jpg')"></div>
+            <div class="slide" style="background-image: url('https://kevindkeene.com/backtothefuture/assets/slide3.jpg')"></div>
+            <div class="slide" style="background-image: url('https://kevindkeene.com/backtothefuture/assets/slide4.jpg')"></div>
+            <div class="slide" style="background-image: url('https://kevindkeene.com/backtothefuture/assets/slide5.jpg')"></div>
+            <div class="slide" style="background-image: url('https://kevindkeene.com/backtothefuture/assets/slide6.jpg')"></div>
+            <div class="slide" style="background-image: url('https://kevindkeene.com/backtothefuture/assets/slide7.jpg')"></div>
+            <div class="play-hint">CLICK ANYWHERE TO PLAY EXPO GAME</div>
+        </div>
+    </div>
+
+    <div id="content-overlay">
+        <iframe id="app-frame" src="" allow="camera; fullscreen"></iframe>
+    </div>
+
+    <button id="home-btn" onclick="closeApp()">EXIT</button>
+
+    <script>
+        const overlay = document.getElementById('content-overlay');
+        const frame = document.getElementById('app-frame');
+        const homeBtn = document.getElementById('home-btn');
+        const setupBtn = document.getElementById('setup-btn');
+        const exitExpoLink = document.getElementById('exit-expo-link');
+        
+        let inactivityTimeout;
+        let slideshowInterval; // Variable to track the slideshow loop
+
+        window.addEventListener("message", (event) => {
+            if (event.data === "user_active") { resetInactivityTimer(); }
+            if (event.data === "close_app") { closeApp(); }
+        }, false);
+
+        function launchKiosk() {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            }
+        }
+
+        function exitKiosk() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        function openApp(url) {
+            frame.src = url;
+            overlay.style.display = 'block';
+            homeBtn.style.display = 'block';
+            stopSlideshow(); // Stop background animations to save resources
+            resetInactivityTimer();
+        }
+
+        function closeApp() {
+            overlay.style.display = 'none';
+            homeBtn.style.display = 'none';
+            frame.src = ""; 
+            clearTimeout(inactivityTimeout);
+            startSlideshow(); // Resume slideshow when returning to menu
+        }
+
+        function resetInactivityTimer() {
+            if (overlay.style.display === 'block') {
+                clearTimeout(inactivityTimeout);
+                inactivityTimeout = setTimeout(() => { closeApp(); }, 180000); 
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                setupBtn.style.display = 'none';
+                exitExpoLink.style.display = 'block';
+            } else {
+                setupBtn.style.display = 'block';
+                exitExpoLink.style.display = 'none';
+            }
+        });
+
+        // Slideshow logic
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        
+        function nextSlide() {
+            if (slides.length > 0) {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides[currentSlide].classList.add('active');
+            }
+        }
+        
+        function startSlideshow() {
+            if (!slideshowInterval) {
+                slideshowInterval = setInterval(nextSlide, 5000);
+            }
+        }
+
+        function stopSlideshow() {
+            if (slideshowInterval) {
+                clearInterval(slideshowInterval);
+                slideshowInterval = null;
+            }
+        }
+        
+        // Start the slideshow initially
+        startSlideshow();
+
+    </script>
+</body>
+</html>
